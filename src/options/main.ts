@@ -1,5 +1,5 @@
 import "./options.css";
-import { locale, t, type MessageKey } from "../shared/i18n";
+import { t, type MessageKey } from "../shared/i18n";
 import {
   INLINE_HEIGHT_MAX,
   INLINE_HEIGHT_MIN,
@@ -176,5 +176,4 @@ async function render() {
   }
 }
 
-document.documentElement.lang = locale;
 void render();

@@ -45,18 +45,6 @@ test("theme toggle switches Excalidraw to dark mode", async ({ page, extensionId
   expect(errors).toEqual([]);
 });
 
-test.describe("Traditional Chinese", () => {
-  test.use({ locale: "zh-TW" });
-
-  test("UI strings are translated", async ({ page, extensionId }) => {
-    await openLocal(page, extensionId);
-    await expect(page.getByRole("button", { name: "匯出" })).toBeVisible();
-    await page.getByRole("button", { name: "匯出" }).click();
-    await expect(page.getByRole("menuitem", { name: "下載 PNG" })).toBeVisible();
-    await page.screenshot({ path: "test-results/viewer-zh-tw.png" });
-  });
-});
-
 test.describe("inline preview on GitHub", () => {
   test.beforeEach(async ({ context }) => {
     await routeGitHub(context, {

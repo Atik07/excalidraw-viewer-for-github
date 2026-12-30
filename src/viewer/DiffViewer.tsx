@@ -4,7 +4,7 @@ import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { diffScenes, type SceneChange, type SceneDiff } from "../shared/diff";
 import { shortSha } from "../shared/github";
-import { excalidrawLangCode, t } from "../shared/i18n";
+import { t } from "../shared/i18n";
 import type { DiffPayload, DiffSide, Theme } from "../shared/protocol";
 import { Header } from "./components/Header";
 import {
@@ -345,7 +345,7 @@ export function DiffViewer({
               viewModeEnabled
               theme={theme}
               validateEmbeddable={false}
-              langCode={excalidrawLangCode}
+              langCode="en"
               detectScroll={false}
               onScrollChange={side === "base" ? onBaseScroll : onHeadScroll}
               UIOptions={{

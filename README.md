@@ -12,8 +12,6 @@ too and nothing is uploaded anywhere.
 
 Found a problem? [Open an issue](https://github.com/Atik07/excalidraw-viewer-for-github/issues).
 
-[繁體中文說明](#繁體中文)
-
 ![Preview and Inline buttons next to Raw on a GitHub file page](docs/images/toolbar.png)
 
 ## Features
@@ -30,7 +28,7 @@ Found a problem? [Open an issue](https://github.com/Atik07/excalidraw-viewer-for
 - **Gists** — the same Preview / Inline buttons on every Excalidraw file of a gist.
 - **Right-click any link** to an Excalidraw file on GitHub → _Preview Excalidraw diagram_.
 - **Open local files** — drop a file onto the viewer (extension icon → _Open a local file…_).
-- Follows GitHub's light/dark theme; UI in English and 繁體中文.
+- Follows GitHub's light/dark theme.
 
 ![The viewer tab](docs/images/viewer.png)
 
@@ -149,45 +147,3 @@ the Release workflow by hand; it attaches the Chrome and Firefox zips.
   another folder, web images, equations, PDFs and embedded notes are not shown.
 - SVG exports embed full fonts instead of subsets (the font subsetter needs `eval`, which extensions may not
   use), so they are somewhat larger than exports from excalidraw.com.
-
----
-
-## 繁體中文
-
-一個 Chrome 擴充功能，讓你在 GitHub 上直接把 [Excalidraw](https://excalidraw.com) 圖檔當成「圖」來看，而不是幾百行
-JSON。可以開新分頁預覽、直接內嵌在檔案頁面，或在 Pull Request 中並排比較變更前後的差異。所有渲染都在你的瀏覽器本機完成，
-所以**私有 repo 也能用**，而且不會上傳任何資料到第三方。
-
-### 功能
-
-- **預覽按鈕**：在 GitHub 檔案頁面的 _Raw · Copy · Download_ 旁邊多一顆「預覽」，點下去在新分頁開啟圖，可以平移、縮放、
-  切換淺色／深色主題。
-- **內嵌預覽**：直接在 GitHub 頁面上顯示圖、取代原始碼（可調整高度，也可以設定成每次開啟圖檔都自動顯示）。
-- **PR／commit／compare 差異預覽**：每個有變更的 Excalidraw 檔案都有「預覽差異」按鈕，左右並排顯示變更前後，平移縮放同步，
-  新增／刪除／修改的元素會用顏色框起來，並列出可點擊的變更清單。
-- **匯出** PNG 或 SVG（內含場景資料，之後還能用 Excalidraw 繼續編輯）、複製到剪貼簿、下載成 `.excalidraw`。
-- **Gist**：gist 裡的每個 Excalidraw 檔案也有「預覽」和「內嵌」按鈕。
-- 在任何 Excalidraw 檔案連結上**按右鍵** →「預覽 Excalidraw 圖」。
-- **開啟本機檔案**：點擴充功能圖示 →「開啟本機檔案…」，把檔案拖進去即可。
-- 自動跟隨 GitHub 的淺色／深色主題；介面支援英文與繁體中文。
-
-### 支援的檔案
-
-`*.excalidraw`、`*.excalidraw.json`、有勾選 **Embed scene** 匯出的 `*.excalidraw.svg`／`*.excalidraw.png`（任何內含場景的
-`.svg`／`.png` 都會自動偵測）、Obsidian Excalidraw 外掛的 `*.excalidraw.md`，以及元件庫 `*.excalidrawlib`。
-可以用 [`samples/`](samples) 裡的檔案試試看。
-
-### 安裝
-
-1. 執行 `npm ci && npm run build`。
-2. 打開 `chrome://extensions`，開啟右上角的 **開發人員模式**，按 **載入未封裝項目**，選擇 `dist/` 資料夾。
-
-支援 Chrome、Edge、Brave、Arc 等 Chromium 瀏覽器（版本 120 以上）。
-
-### 隱私與權限
-
-- 讀取 github.com、gist.github.com 與 githubusercontent.com：用來加上按鈕，並用你目前的 GitHub 登入狀態下載要預覽的檔案（所以私有 repo 也能用）。
-- 儲存空間：存放設定，以及正在預覽的檔案（只存在本機、最多 7 天，讓重新整理預覽分頁時還能顯示）。
-- 右鍵選單：提供「預覽 Excalidraw 圖」。
-
-沒有任何追蹤或分析，除了 GitHub 之外不會連到其他地方；Excalidraw 本體與字型都打包在擴充功能裡。

@@ -1,7 +1,7 @@
 import { Excalidraw, MainMenu } from "@excalidraw/excalidraw";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { excalidrawLangCode, t } from "../shared/i18n";
+import { t } from "../shared/i18n";
 import type { Theme, ViewPayload } from "../shared/protocol";
 import { Header, SourceTitle } from "./components/Header";
 import {
@@ -237,7 +237,7 @@ export function SceneViewer({
               theme={theme}
               validateEmbeddable={false}
               name={source.fileName.replace(/\.[^.]+$/, "")}
-              langCode={excalidrawLangCode}
+              langCode="en"
               autoFocus={!embed}
               handleKeyboardGlobally={!embed}
               detectScroll={false}
