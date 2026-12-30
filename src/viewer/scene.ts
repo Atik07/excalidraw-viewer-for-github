@@ -58,6 +58,15 @@ function restoreSceneJson(text: string): LoadedScene {
   return { elements: restored.elements, appState: restored.appState, files: restored.files };
 }
 
+/** Obsidian keeps images outside the drawing (see shared/embedded.ts). */
+function addImages(scene: LoadedScene, images: FileContent["images"] = {}): LoadedScene {
+  const files = Object.entries(images).map(([id, { mimeType, data }]) => [
+    id,
+    { id, mimeType, dataURL: `data:${mimeType};base64,${data}`, created: Date.now() },
+  ]);
+  return { ...scene, files: { ...scene.files, ...(Object.fromEntries(files) as BinaryFiles) } };
+}
+
 /** Parse a file into a scene, with embedded web content neutralised (see sanitize.ts). */
 export async function loadScene(kind: FileKind, content: FileContent): Promise<LoadedScene> {
   const scene = await parseScene(kind, content);
@@ -69,7 +78,7 @@ async function parseScene(kind: FileKind, content: FileContent): Promise<LoadedS
     case "excalidraw":
       return restoreSceneJson(contentToText(content));
     case "obsidian":
-      return restoreSceneJson(extractObsidianScene(contentToText(content)));
+      return addImages(restoreSceneJson(extractObsidianScene(contentToText(content))), content.images);
     case "library": {
       const items = await loadLibraryFromBlob(contentToBlob(kind, content), "published");
       return libraryToScene(items);

@@ -4,7 +4,7 @@
  * and must survive service worker restarts so a viewer tab can be reloaded.
  * Old entries are pruned by age, count and total size.
  */
-import type { Payload } from "../shared/protocol";
+import type { FileContent, Payload } from "../shared/protocol";
 
 const DB_NAME = "excalidraw-github-preview";
 const STORE = "payloads";
@@ -46,9 +46,14 @@ function done(tx: IDBTransaction): Promise<void> {
   });
 }
 
+function contentSize(content: FileContent | null): number {
+  if (!content) return 0;
+  return Object.values(content.images ?? {}).reduce((n, img) => n + img.data.length, content.data.length);
+}
+
 export function payloadSize(payload: Payload): number {
-  if (payload.mode === "view") return payload.content.data.length;
-  return (payload.base.content?.data.length ?? 0) + (payload.head.content?.data.length ?? 0);
+  if (payload.mode === "view") return contentSize(payload.content);
+  return contentSize(payload.base.content) + contentSize(payload.head.content);
 }
 
 export async function putPayload(payload: Payload): Promise<string> {

@@ -1,3 +1,4 @@
+import { withEmbeddedImages } from "../shared/embedded";
 import { bytesToBase64, detectKind, fileNameOf, isBinaryKind } from "../shared/files";
 import { parsePage, rawUrlFromBlobUrl } from "../shared/github";
 import { t } from "../shared/i18n";
@@ -27,6 +28,12 @@ export async function payloadFromUrl(url: string): Promise<Payload> {
   if (!res.ok) {
     throw new ViewerError(res.status === 401 || res.status === 404 ? t("signedOut") : res.error);
   }
+  const content =
+    kind === "obsidian"
+      ? await withEmbeddedImages(res.content, rawUrl, (u) =>
+          sendToBackground({ type: "xgp:fetch", url: u, binary: true }),
+        )
+      : res.content;
   return {
     mode: "view",
     source: {
@@ -37,7 +44,7 @@ export async function payloadFromUrl(url: string): Promise<Payload> {
       fileName: fileNameOf(parsed.pathname),
       kind,
     },
-    content: res.content,
+    content,
   };
 }
 

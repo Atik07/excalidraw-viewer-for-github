@@ -7,6 +7,7 @@ export default tseslint.config(
   {
     ignores: [
       "dist/",
+      "dist-firefox/",
       "release/",
       "node_modules/",
       "test-results/",

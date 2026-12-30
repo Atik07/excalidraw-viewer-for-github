@@ -1,9 +1,9 @@
 {
   "extName": {
-    "message": "Excalidraw Preview for GitHub"
+    "message": "Excalidraw Viewer for GitHub"
   },
   "extDescription": {
-    "message": "Preview Excalidraw diagrams on GitHub: open .excalidraw files as drawings in a new tab, inline, or as a side-by-side PR diff."
+    "message": "View Excalidraw drawings on GitHub, including Obsidian .excalidraw.md files. Unofficial; based on a project by TingGeorge."
   },
   "contextMenuPreview": {
     "message": "Preview Excalidraw diagram"

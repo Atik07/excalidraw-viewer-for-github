@@ -23,7 +23,7 @@ import { CHANGE_COLORS, highlightElements } from "./highlights";
 import { loadScene, type LoadedScene } from "./scene";
 import { useEmbedInteraction } from "./useEmbed";
 import { zoomView } from "../shared/viewport";
-import { applyView, currentView, fitElementsView, watchDevicePixelRatio } from "./view";
+import { applyView, currentView, fitElementsView, watchDevicePixelRatio, whenImagesLoad } from "./view";
 
 type Side = "base" | "head";
 type El = ExcalidrawElement;
@@ -77,7 +77,7 @@ export function DiffViewer({
   }, [payload]);
 
   useEffect(() => {
-    document.title = `${payload.path.split("/").pop()} (${payload.title}) · Excalidraw Preview`;
+    document.title = `${payload.path.split("/").pop()} (${payload.title}) · Excalidraw Viewer`;
   }, [payload]);
 
   const diff: SceneDiff<El> | null = useMemo(() => {
@@ -85,17 +85,22 @@ export function DiffViewer({
     return diffScenes<El>(loaded.base?.elements ?? [], loaded.head?.elements ?? []);
   }, [loaded]);
 
-  /** Bumped when devicePixelRatio changes, to hand Excalidraw new element objects (see redrawAll). */
-  const [densityEpoch, setDensityEpoch] = useState(0);
-  useEffect(() => watchDevicePixelRatio(() => setDensityEpoch((n) => n + 1)), []);
+  /** Bumped to redraw everything by handing Excalidraw new element objects (see redrawAll). */
+  const [drawEpoch, setDrawEpoch] = useState(0);
+  useEffect(() => watchDevicePixelRatio(() => setDrawEpoch((n) => n + 1)), []);
+  useEffect(() => {
+    if (!loaded || Object.keys(apis).length === 0) return;
+    const files = [loaded.base?.files ?? {}, loaded.head?.files ?? {}];
+    return whenImagesLoad(files, () => setDrawEpoch((n) => n + 1));
+  }, [loaded, apis]);
 
   // Excalidraw keys its bitmap cache on element objects: new objects after a
-  // density change, the same ones otherwise (e.g. when toggling highlights).
+  // density change or image load, the same ones otherwise (e.g. when toggling highlights).
   const drawn = useMemo(() => {
     const copy = (scene: LoadedScene | null | undefined): El[] =>
-      densityEpoch === 0 ? [...(scene?.elements ?? [])] : (scene?.elements ?? []).map((el) => ({ ...el }));
+      drawEpoch === 0 ? [...(scene?.elements ?? [])] : (scene?.elements ?? []).map((el) => ({ ...el }));
     return { base: copy(loaded?.base), head: copy(loaded?.head) };
-  }, [loaded, densityEpoch]);
+  }, [loaded, drawEpoch]);
 
   // Highlights only make sense when both versions exist.
   const bothSides = Boolean(loaded?.base && loaded?.head);

@@ -1,12 +1,10 @@
 name: Release
 
-# Continuous delivery: whenever main carries a package.json "version" that has
-# no GitHub release yet, build, test and publish v<version> with the packaged
-# extension attached. Bump the version to release. Pushing a matching v* tag,
-# or "Run workflow" in the Actions tab, does the same.
+# Pushing a v* tag that matches the package.json version, or "Run workflow" in
+# the Actions tab, tests, builds and publishes v<version> with the packaged
+# Chrome and Firefox extensions attached.
 on:
   push:
-    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
 
@@ -51,7 +49,7 @@ jobs:
       - if: steps.version.outputs.exists == 'false'
         run: npm run typecheck && npm run lint && npm test
       - if: steps.version.outputs.exists == 'false'
-        run: npm run package
+        run: npm run package && npm run package:firefox
       - name: Create GitHub release
         if: steps.version.outputs.exists == 'false'
         env:

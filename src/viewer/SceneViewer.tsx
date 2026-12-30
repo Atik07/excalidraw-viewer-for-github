@@ -1,4 +1,4 @@
-import { CaptureUpdateAction, Excalidraw, getSceneVersion, MainMenu } from "@excalidraw/excalidraw";
+import { Excalidraw, MainMenu } from "@excalidraw/excalidraw";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { excalidrawLangCode, t } from "../shared/i18n";
@@ -6,21 +6,19 @@ import type { Theme, ViewPayload } from "../shared/protocol";
 import { Header, SourceTitle } from "./components/Header";
 import {
   AlertIcon,
-  CheckIcon,
   CopyIcon,
   DownloadIcon,
   ExternalIcon,
   FileIcon,
   FitIcon,
   MoonIcon,
-  PencilIcon,
   SunIcon,
 } from "./components/Icons";
 import { Button, Menu, Spinner, useToast } from "./components/ui";
 import { copyPng, exportExcalidraw, exportPng, exportSvg } from "./export";
 import { loadScene, type LoadedScene } from "./scene";
 import { useEmbedInteraction } from "./useEmbed";
-import { applyView, fitElementsView, redrawAll, watchDevicePixelRatio } from "./view";
+import { applyView, fitElementsView, redrawAll, watchDevicePixelRatio, whenImagesLoad } from "./view";
 
 /** Zoom so the whole drawing is visible; libraries (small shapes in a grid) may zoom in a little. */
 function fitScene(api: ExcalidrawImperativeAPI, maxZoom = 1): void {
@@ -43,9 +41,6 @@ export function SceneViewer({
   const [scene, setScene] = useState<LoadedScene | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
-  const [editing, setEditing] = useState(false);
-  const [dirty, setDirty] = useState(false);
-  const initialVersion = useRef<number | null>(null);
   const active = useEmbedInteraction(embed);
   const toast = useToast();
 
@@ -53,9 +48,7 @@ export function SceneViewer({
     let cancelled = false;
     loadScene(source.kind, payload.content).then(
       (s) => {
-        if (cancelled) return;
-        initialVersion.current = getSceneVersion(s.elements);
-        setScene(s);
+        if (!cancelled) setScene(s);
       },
       (err: unknown) => !cancelled && setError(err instanceof Error ? err.message : String(err)),
     );
@@ -65,10 +58,10 @@ export function SceneViewer({
   }, [payload, source.kind]);
 
   useEffect(() => {
-    document.title = `${source.fileName} · Excalidraw Preview`;
+    document.title = `${source.fileName} · Excalidraw Viewer`;
   }, [source.fileName]);
 
-  // Edits mutate elements in place; keep `scene.elements` pristine for "Discard edits".
+  // Excalidraw mutates the elements it is given, so hand it copies.
   const initialElements = useMemo(() => (scene ? structuredClone(scene.elements) : null), [scene]);
 
   /** Set once the user pans or zooms; until then resizes (e.g. of the inline frame) refit. */
@@ -109,6 +102,11 @@ export function SceneViewer({
       cancelAnimationFrame(raf);
     };
   }, [api, maxZoom]);
+
+  useEffect(() => {
+    if (!api || !scene) return;
+    return whenImagesLoad([scene.files], () => redrawAll(api));
+  }, [api, scene]);
 
   const run = useCallback(
     async (action: () => Promise<void> | void, success: string) => {
@@ -155,14 +153,6 @@ export function SceneViewer({
     [api, run, source.fileName, theme],
   );
 
-  const discardEdits = () => {
-    if (!api || !scene) return;
-    // Excalidraw mutates the elements it is given, so always hand it copies.
-    api.updateScene({ elements: structuredClone(scene.elements), captureUpdate: CaptureUpdateAction.NEVER });
-    api.history.clear();
-    setDirty(false);
-  };
-
   const openInTab = () => {
     const url = new URL(location.href);
     url.searchParams.delete("embed");
@@ -181,17 +171,6 @@ export function SceneViewer({
 
   const actions = (
     <>
-      {dirty && <Button variant="invisible" label={t("discardEdits")} onClick={discardEdits} />}
-      {!embed && (
-        <Button
-          icon={editing ? <CheckIcon /> : <PencilIcon />}
-          label={editing ? t("viewOnly") : t("edit")}
-          title={editing ? t("viewOnlyTitle") : t("editTitle")}
-          pressed={editing}
-          disabled={!scene}
-          onClick={() => setEditing((e) => !e)}
-        />
-      )}
       <Button
         showLabel={false}
         icon={<FitIcon />}
@@ -230,7 +209,6 @@ export function SceneViewer({
   return (
     <div className={`xv-app${embed ? " xv-app--embed" : ""}`}>
       <Header compact={embed} title={<SourceTitle source={source} extra={libraryNote} />} actions={actions} />
-      {dirty && <div className="xv-banner">{t("localEdits")}</div>}
       <main
         className="xv-canvas"
         data-testid="xv-canvas"
@@ -255,7 +233,7 @@ export function SceneViewer({
                 files: scene.files,
                 scrollToContent: true,
               }}
-              viewModeEnabled={!editing}
+              viewModeEnabled
               theme={theme}
               validateEmbeddable={false}
               name={source.fileName.replace(/\.[^.]+$/, "")}
@@ -263,12 +241,6 @@ export function SceneViewer({
               autoFocus={!embed}
               handleKeyboardGlobally={!embed}
               detectScroll={false}
-              onChange={(elements) => {
-                if (initialVersion.current !== null) {
-                  const changed = getSceneVersion(elements) !== initialVersion.current;
-                  setDirty((d) => (d === changed ? d : changed));
-                }
-              }}
               UIOptions={{
                 canvasActions: {
                   loadScene: false,
@@ -277,7 +249,7 @@ export function SceneViewer({
                   saveAsImage: false,
                   clearCanvas: false,
                   toggleTheme: null,
-                  changeViewBackgroundColor: editing,
+                  changeViewBackgroundColor: false,
                 },
                 tools: { image: false },
               }}
@@ -289,7 +261,6 @@ export function SceneViewer({
                   </MainMenu.Item>
                 ))}
                 <MainMenu.Separator />
-                {editing && <MainMenu.DefaultItems.ChangeCanvasBackground />}
                 <MainMenu.DefaultItems.Help />
               </MainMenu>
             </Excalidraw>

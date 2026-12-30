@@ -162,6 +162,15 @@ async function render() {
           ].map((s) => el("li", {}, el("code", {}, s))),
         ),
         el("p", { className: "opt-muted" }, t("optPrivacy")),
+        el("p", { className: "opt-muted" }, t("optCredits")),
+        el(
+          "p",
+          { className: "opt-muted" },
+          ...["LICENSE.txt", "FONT_LICENSES.txt", "THIRD_PARTY_NOTICES.txt"].flatMap((file, i) => [
+            i ? " · " : "",
+            el("a", { href: file }, file),
+          ]),
+        ),
       ),
     );
   }

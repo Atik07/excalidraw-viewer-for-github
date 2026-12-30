@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { EmbedScrollMessage } from "../shared/protocol";
+import { readParams } from "./params";
 
 /**
  * Excalidraw focuses its container on pointer down. Inside an iframe, a plain
@@ -23,11 +24,10 @@ export function useEmbedInteraction(embed: boolean): boolean {
 
   useEffect(() => {
     if (!embed) return;
-    // Only ever talk to the GitHub page that embeds us.
-    const ancestor = location.ancestorOrigins?.[0] ?? "";
-    const parentOrigin = ["https://github.com", "https://gist.github.com"].includes(ancestor)
-      ? ancestor
-      : null;
+    // Only ever talk to the GitHub page that embeds us. The content script passes
+    // its origin because not every Firefox has location.ancestorOrigins; the
+    // browser drops the message if the parent page is any other origin.
+    const parentOrigin = readParams().host;
     let isActive = false;
     const update = (value: boolean) => {
       isActive = value;

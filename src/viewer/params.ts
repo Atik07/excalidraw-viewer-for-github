@@ -7,18 +7,24 @@ export interface ViewerParams {
   url: string | null;
   /** Rendered inside an iframe on a GitHub page. */
   embed: boolean;
+  /** Origin of the GitHub page around the iframe. */
+  host: string | null;
   theme: Theme | null;
   /** GitHub page to return to when a preview can't be shown (expired diffs). */
   back: string | null;
 }
 
+const HOSTS = ["https://github.com", "https://gist.github.com"];
+
 export function readParams(search = location.search): ViewerParams {
   const q = new URLSearchParams(search);
   const theme = q.get("theme");
+  const host = q.get("host");
   return {
     id: q.get("id"),
     url: q.get("url"),
     embed: q.get("embed") === "1",
+    host: host && HOSTS.includes(host) ? host : null,
     theme: theme === "light" || theme === "dark" ? theme : null,
     back: isGitHubPage(q.get("back")) ? q.get("back") : null,
   };

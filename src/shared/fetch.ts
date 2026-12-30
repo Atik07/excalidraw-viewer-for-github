@@ -29,6 +29,30 @@ export function isAllowedFetchUrl(url: string): boolean {
  */
 export const MAX_FILE_BYTES = 40 * 1024 * 1024;
 
+/**
+ * How long to wait for GitHub to start answering, per attempt. One of its file
+ * servers can be unreachable while the others work, and browsers wait a minute or
+ * more for it; a new attempt usually reaches another one.
+ */
+export const ATTEMPT_TIMEOUTS_MS = [5_000, 5_000, 30_000];
+
+async function fetchWithRetry(url: string, init: RequestInit): Promise<Response> {
+  for (const [i, ms] of ATTEMPT_TIMEOUTS_MS.entries()) {
+    const abort = new AbortController();
+    // Only covers the wait for the response headers: slow downloads may take longer.
+    const timer = setTimeout(() => abort.abort(), ms);
+    try {
+      return await fetch(url, { ...init, signal: abort.signal });
+    } catch (err) {
+      if (!abort.signal.aborted) throw err;
+      if (i === ATTEMPT_TIMEOUTS_MS.length - 1) throw new Error(t("noAnswer"));
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw new Error(t("noAnswer"));
+}
+
 export async function fetchFileContent(
   url: string,
   binary: boolean,
@@ -40,7 +64,7 @@ export async function fetchFileContent(
   }
   let res: Response;
   try {
-    res = await fetch(url, { credentials, redirect: "follow", cache: "no-cache" });
+    res = await fetchWithRetry(url, { credentials, redirect: "follow", cache: "no-cache" });
   } catch (err) {
     return { ok: false, status: 0, error: err instanceof Error ? err.message : String(err) };
   }
@@ -64,7 +88,11 @@ export async function fetchFileContent(
   if (tooLarge(Number(res.headers.get("content-length") ?? 0))) {
     return { ok: false, status: 413, error: t("fileTooLarge") };
   }
-  const bytes = new Uint8Array(await res.arrayBuffer());
+  // Copy into an array of our own: in Firefox content scripts the fetched buffer
+  // belongs to the page, and methods like subarray() throw "Permission denied" on it.
+  const fetched = new Uint8Array(await res.arrayBuffer());
+  const bytes = new Uint8Array(fetched.length);
+  bytes.set(fetched);
   if (tooLarge(bytes.length)) return { ok: false, status: 413, error: t("fileTooLarge") };
   if (binary) {
     return { ok: true, content: { encoding: "base64", data: bytesToBase64(bytes) }, finalUrl };

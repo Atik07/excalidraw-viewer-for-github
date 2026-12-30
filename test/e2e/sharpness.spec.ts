@@ -223,40 +223,6 @@ for (const setup of [
   });
 }
 
-test("a page zoom while drawing in edit mode keeps the whole pen stroke", async ({ page, extensionId }) => {
-  await page.goto(`chrome-extension://${extensionId}/viewer.html`);
-  await page.locator('input[type="file"]').setInputFiles(join(ROOT, "samples/how-it-works.excalidraw"));
-  await page.getByRole("button", { name: "Edit" }).click();
-  await page.keyboard.press("p");
-  await expect(page.locator('[data-testid="toolbar-freedraw"]')).toBeChecked();
-  const box = (await page.locator("canvas.interactive").boundingBox())!;
-  const y = box.y + box.height - 150;
-  await page.mouse.move(box.x + 300, y);
-  await page.mouse.down();
-  await page.mouse.move(box.x + 450, y + 40, { steps: 15 });
-  await page.evaluate(async () => {
-    const tab = await chrome.tabs.getCurrent();
-    await chrome.tabs.setZoom(tab!.id!, 1.25);
-  });
-  await expect.poll(() => page.evaluate(() => devicePixelRatio)).toBeCloseTo(1.25, 2);
-  await page.waitForTimeout(300);
-  await page.mouse.move(box.x + 600, y, { steps: 15 });
-  await page.mouse.up();
-
-  await page.getByRole("button", { name: "Export" }).click();
-  const [download] = await Promise.all([
-    page.waitForEvent("download"),
-    page.getByRole("menuitem", { name: "Download .excalidraw" }).click(),
-  ]);
-  const saved = JSON.parse(readFileSync((await download.path())!, "utf8")) as {
-    elements: Array<{ type: string; points?: number[][] }>;
-  };
-  const strokes = saved.elements.filter((el) => el.type === "freedraw");
-  expect(strokes).toHaveLength(1);
-  // Both halves of the stroke, before and after the zoom, made it into the drawing.
-  expect(strokes[0]!.points!.length).toBeGreaterThanOrEqual(25);
-});
-
 test("diff viewer draws both panes on whole device pixels after fit, zoom and jumping to a change", async ({
   page,
   context,

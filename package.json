@@ -1,13 +1,15 @@
 {
-  "name": "excalidraw-github-preview",
-  "version": "1.0.1",
+  "name": "excalidraw-github-viewer",
+  "version": "1.0.3",
   "private": true,
-  "description": "Chrome extension that previews Excalidraw diagrams on GitHub — blob pages, inline, and pull request diffs.",
+  "description": "Browser extension that shows Excalidraw drawings on GitHub — file pages, gists and pull request diffs.",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:firefox": "node scripts/build.mjs --firefox",
     "dev": "node scripts/build.mjs --watch",
     "package": "node scripts/build.mjs && node scripts/package.mjs",
+    "package:firefox": "node scripts/build.mjs --firefox && node scripts/package.mjs --firefox",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",

@@ -209,6 +209,19 @@ describe("renames", () => {
     expect(f!.viewFileHref).toContain(`/o/r/blob/${HEAD}/a.excalidraw`);
   });
 
+  it("react: recognises GitHub's shorter class names", () => {
+    const doc = parse(`
+      <div class="diffHeaderWrapper__EHUZul"><div class="diff-file-header__CV6GPS">
+        <div class="d-flex flex-shrink-0"></div>
+        <div><h3><a href="#diff"><code>\u200enote.excalidraw.md\u200e</code></a></h3></div>
+        <div class="d-flex flex-justify-end" id="slot"></div>
+      </div></div>`);
+    const files = mod.findReactFiles(doc);
+    expect(files).toHaveLength(1);
+    expect(files[0]).toMatchObject({ path: "note.excalidraw.md" });
+    expect(files[0]!.slot.id).toBe("slot");
+  });
+
   it("react: skips headers without a heading or slot", () => {
     const doc = parse(`
       <div class="DiffFileHeader-module__diff-file-header__abc"><div></div></div>

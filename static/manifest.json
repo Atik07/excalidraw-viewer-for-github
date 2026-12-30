@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "short_name": "Excalidraw Preview",
+  "short_name": "Excalidraw Viewer",
   "description": "__MSG_extDescription__",
   "version": "0.0.0",
+  "homepage_url": "https://github.com/Atik07/excalidraw-viewer-for-github",
   "default_locale": "en",
   "minimum_chrome_version": "120",
   "icons": {

@@ -6,7 +6,7 @@ const RAW = `${REPO}/raw/refs/heads/main/samples/how-it-works.excalidraw`;
 
 test("options page saves settings", async ({ page, extensionId }) => {
   await page.goto(`chrome-extension://${extensionId}/options.html`);
-  await expect(page.getByRole("heading", { name: "Excalidraw Preview for GitHub" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Excalidraw Viewer for GitHub" })).toBeVisible();
   const auto = page.getByLabel("Show the inline preview automatically when opening a diagram");
   await expect(auto).not.toBeChecked();
   await auto.check();

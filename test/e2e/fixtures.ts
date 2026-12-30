@@ -36,7 +36,7 @@ export const test = base.extend<Fixtures & Options>({
   gpu: [false, { option: true }],
   context: async ({ locale, colorScheme, deviceScaleFactor, screenScale, gpu }, use) => {
     const context = await chromium.launchPersistentContext("", {
-      channel: "chromium",
+      channel: process.env.XGP_CHANNEL ?? "chromium",
       headless: !process.env.HEADED,
       viewport: { width: 1280, height: 860 },
       locale: locale ?? "en-US",

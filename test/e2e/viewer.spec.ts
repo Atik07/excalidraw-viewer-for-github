@@ -45,32 +45,11 @@ test("theme toggle switches Excalidraw to dark mode", async ({ page, extensionId
   expect(errors).toEqual([]);
 });
 
-test("edit mode marks local edits and can discard them", async ({ page, extensionId }) => {
-  await openLocal(page, extensionId);
-  await page.getByRole("button", { name: "Edit" }).click();
-  await expect(page.locator(".App-toolbar")).toBeVisible();
-  // draw a rectangle
-  await page.keyboard.press("r");
-  // draw away from the toolbar and the shape properties panel
-  const canvas = page.locator("canvas.interactive");
-  const box = (await canvas.boundingBox())!;
-  await page.mouse.move(box.x + box.width - 260, box.y + box.height - 220);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width - 120, box.y + box.height - 120, { steps: 5 });
-  await page.mouse.up();
-  await expect(page.getByText("Local edits are not saved to GitHub")).toBeVisible();
-  await page.getByRole("button", { name: "Discard edits" }).click();
-  await expect(page.getByText("Local edits are not saved to GitHub")).toHaveCount(0);
-  await page.getByRole("button", { name: "Done" }).click();
-  await expect(page.locator(".App-toolbar")).toHaveCount(0);
-});
-
 test.describe("Traditional Chinese", () => {
   test.use({ locale: "zh-TW" });
 
   test("UI strings are translated", async ({ page, extensionId }) => {
     await openLocal(page, extensionId);
-    await expect(page.getByRole("button", { name: "編輯" })).toBeVisible();
     await expect(page.getByRole("button", { name: "匯出" })).toBeVisible();
     await page.getByRole("button", { name: "匯出" }).click();
     await expect(page.getByRole("menuitem", { name: "下載 PNG" })).toBeVisible();
@@ -176,27 +155,6 @@ test.describe("opening a GitHub link directly (context menu)", () => {
     await expect(page.getByRole("alert")).toContainText("signed in");
     await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
   });
-});
-
-test("Discard edits works more than once", async ({ page, extensionId }) => {
-  await openLocal(page, extensionId);
-  await page.getByRole("button", { name: "Edit" }).click();
-  const canvas = page.locator("canvas.interactive");
-  const box = (await canvas.boundingBox())!;
-  const draw = async (dx: number) => {
-    await page.keyboard.press("r");
-    await page.mouse.move(box.x + box.width - 300 + dx, box.y + box.height - 220);
-    await page.mouse.down();
-    await page.mouse.move(box.x + box.width - 200 + dx, box.y + box.height - 140, { steps: 4 });
-    await page.mouse.up();
-    await page.keyboard.press("Escape");
-  };
-  for (const dx of [0, 40]) {
-    await draw(dx);
-    await expect(page.getByText("Local edits are not saved to GitHub")).toBeVisible();
-    await page.getByRole("button", { name: "Discard edits" }).click();
-    await expect(page.getByText("Local edits are not saved to GitHub")).toHaveCount(0);
-  }
 });
 
 test("an expired preview falls back to downloading the file again", async ({

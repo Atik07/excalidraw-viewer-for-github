@@ -21,6 +21,14 @@ export interface SourceInfo {
 export interface FileContent {
   encoding: "text" | "base64";
   data: string;
+  /** Images an Obsidian drawing links to, by Excalidraw file id. */
+  images?: Record<string, EmbeddedImage>;
+}
+
+export interface EmbeddedImage {
+  mimeType: string;
+  /** Base64. */
+  data: string;
 }
 
 export interface ViewPayload {

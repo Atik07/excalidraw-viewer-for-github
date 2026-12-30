@@ -259,7 +259,7 @@ test.describe("pull request files page (classic diff view)", () => {
     expect(new URL(viewer.url()).pathname).toBe("/viewer.html");
     expect(requested).toEqual(expect.arrayContaining([raw(BASE), raw(HEAD)]));
     await checkViewer(viewer, "PR #1 · main (e4413ee) → claude/eloquent-babbage-6mkmev (2fa8000)");
-    await expect(viewer).toHaveTitle("how-it-works.excalidraw (PR #1) · Excalidraw Preview");
+    await expect(viewer).toHaveTitle("how-it-works.excalidraw (PR #1) · Excalidraw Viewer");
 
     // Highlights: green (added) boxes only in the new version, amber (modified) in both.
     const highlight = viewer.getByRole("button", { name: "Highlight changes" });

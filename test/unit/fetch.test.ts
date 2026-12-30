@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { bytesToBase64 } from "../../src/shared/files";
-import { fetchFileContent, isAllowedFetchUrl, MAX_FILE_BYTES } from "../../src/shared/fetch";
+import {
+  ATTEMPT_TIMEOUTS_MS,
+  fetchFileContent,
+  isAllowedFetchUrl,
+  MAX_FILE_BYTES,
+} from "../../src/shared/fetch";
 
 describe("isAllowedFetchUrl", () => {
   it.each([
@@ -183,5 +188,35 @@ describe("fetchFileContent", () => {
     expect((await fetchFileContent("https://raw.githubusercontent.com/o/r/main/page.html", false)).ok).toBe(
       true,
     );
+  });
+
+  describe("when GitHub does not answer", () => {
+    const silent = (init?: RequestInit) =>
+      new Promise<Response>((_, reject) => {
+        init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+      });
+
+    afterEach(() => vi.useRealTimers());
+
+    it("tries again", async () => {
+      vi.useFakeTimers();
+      const fetchMock = vi
+        .fn()
+        .mockImplementationOnce((_url: string, init?: RequestInit) => silent(init))
+        .mockImplementationOnce(async () => response("{}", { url }));
+      vi.stubGlobal("fetch", fetchMock);
+      const result = fetchFileContent(url, false);
+      await vi.advanceTimersByTimeAsync(ATTEMPT_TIMEOUTS_MS[0]!);
+      expect((await result).ok).toBe(true);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it("gives up with a message", async () => {
+      vi.useFakeTimers();
+      vi.stubGlobal("fetch", (_url: string, init?: RequestInit) => silent(init));
+      const result = fetchFileContent(url, false);
+      await vi.advanceTimersByTimeAsync(ATTEMPT_TIMEOUTS_MS.reduce((a, b) => a + b, 0));
+      expect(await result).toMatchObject({ ok: false, status: 0, error: expect.stringContaining("answer") });
+    });
   });
 });

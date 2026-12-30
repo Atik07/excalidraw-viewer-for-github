@@ -5,7 +5,7 @@
  */
 import { CaptureUpdateAction, getCommonBounds } from "@excalidraw/excalidraw";
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
-import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
+import type { BinaryFiles, ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import { fitView, type View } from "../shared/viewport";
 
 export function currentView(api: ExcalidrawImperativeAPI): View {
@@ -56,6 +56,36 @@ export function watchDevicePixelRatio(onChange: () => void): () => void {
   }
   listen();
   return () => query?.removeEventListener("change", handler);
+}
+
+/**
+ * Call `onReady` once a scene's images have loaded. Excalidraw may paint an
+ * image's placeholder first and then keep that cached bitmap, so the scene has
+ * to be redrawn. Call this after Excalidraw mounted: it started loading the same
+ * images before us, and the second call covers the case where we still won.
+ */
+export function whenImagesLoad(files: BinaryFiles[], onReady: () => void): () => void {
+  const urls = files.flatMap((f) => Object.values(f).map((file) => file.dataURL));
+  if (urls.length === 0) return () => undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let cancelled = false;
+  const load = (url: string) =>
+    new Promise<void>((resolve) => {
+      const img = new Image();
+      img.onload = img.onerror = () => resolve();
+      img.src = url;
+    });
+  void Promise.all(urls.map(load)).then(() => {
+    if (cancelled) return;
+    timer = setTimeout(() => {
+      onReady();
+      timer = setTimeout(onReady, 1000);
+    }, 50);
+  });
+  return () => {
+    cancelled = true;
+    clearTimeout(timer);
+  };
 }
 
 /**

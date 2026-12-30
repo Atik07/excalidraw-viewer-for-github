@@ -3,12 +3,14 @@
  * download of its content, and its inline preview. Used for repository file
  * pages (one file) and gists (several files per page).
  */
+import { withEmbeddedImages } from "../shared/embedded";
 import { hasEmbeddedScene, isBinaryKind, needsSniff, type FileKind } from "../shared/files";
 import { t } from "../shared/i18n";
 import {
   sendToBackground,
   type EmbedScrollMessage,
   type FetchResult,
+  type FileContent,
   type SourceInfo,
   type ViewPayload,
 } from "../shared/protocol";
@@ -88,10 +90,12 @@ export class FilePreview {
         const url = this.opts.rawUrl();
         const binary = isBinaryKind(this.opts.kind);
         const result = url ? await fetchContent(url, binary, maxBytes) : null;
-        if (result?.ok) return result;
+        if (result?.ok) return { ...result, content: await this.withImages(result.content, url!) };
         const text = binary ? null : (this.opts.fallbackText?.() ?? null);
-        if (text !== null)
-          return { ok: true, content: { encoding: "text", data: text }, finalUrl: location.href };
+        if (text !== null) {
+          const content = await this.withImages({ encoding: "text", data: text }, url);
+          return { ok: true, content, finalUrl: location.href };
+        }
         return result ?? { ok: false, status: 0, error: t("noDownloadLink") };
       })();
       this.content = promise;
@@ -100,6 +104,11 @@ export class FilePreview {
       });
     }
     return this.content;
+  }
+
+  private async withImages(content: FileContent, url: string | null): Promise<FileContent> {
+    if (this.opts.kind !== "obsidian" || !url) return content;
+    return withEmbeddedImages(content, url, (u, max) => fetchContent(u, true, max));
   }
 
   /** For plain .svg/.png: resolves whether the file carries an Excalidraw scene. */
@@ -261,6 +270,7 @@ export class FilePreview {
         src: viewerUrl({
           id,
           embed: "1",
+          host: location.origin,
           theme: viewerTheme(this.opts.settings()),
           ...(reload ? { url: reload } : {}),
         }),

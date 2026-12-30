@@ -2,8 +2,9 @@
  * Pull request "Files changed", commit and compare pages: add a "Preview diff"
  * button to the header of every changed Excalidraw file. Works with both the
  * classic diff view (`div.file[data-tagsearch-path]`) and the React diff view
- * (`DiffFileHeader-module__diff-file-header`).
+ * (`diff-file-header__<hash>`, formerly `DiffFileHeader-module__diff-file-header__<hash>`).
  */
+import { withEmbeddedImages } from "../shared/embedded";
 import { detectKind, fileNameOf, isBinaryKind, needsSniff, type FileKind } from "../shared/files";
 import {
   blobUrl,
@@ -77,7 +78,7 @@ export function findClassicFiles(root: ParentNode = document): DiffFile[] {
 export function findReactFiles(root: ParentNode = document): DiffFile[] {
   const files: DiffFile[] = [];
   for (const header of root.querySelectorAll<HTMLElement>(
-    '[class*="DiffFileHeader-module__diff-file-header"]',
+    '[class*="diff-file-header__"], [class*="DiffFileHeader-module__diff-file-header"]',
   )) {
     const heading = header.querySelector("h3");
     if (!heading) continue;
@@ -363,8 +364,12 @@ async function loadSide(
   kind: FileKind,
 ): Promise<FileContent | null> {
   if (!ref) return null;
-  const result = await fetchContent(rawUrl(repo, ref, path), isBinaryKind(kind));
-  if (result.ok) return result.content;
+  const url = rawUrl(repo, ref, path);
+  const result = await fetchContent(url, isBinaryKind(kind));
+  if (result.ok) {
+    if (kind !== "obsidian") return result.content;
+    return withEmbeddedImages(result.content, url, (u, max) => fetchContent(u, true, max));
+  }
   if (result.status === 404) return null;
   throw new Error(result.error);
 }

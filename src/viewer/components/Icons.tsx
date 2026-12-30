@@ -88,19 +88,6 @@ export const FitIcon = (p: IconProps) => (
   </Icon>
 );
 
-export const PencilIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="M11.25 2.5 13.5 4.75 5.75 12.5 2.75 13.25 3.5 10.25Z" />
-    <path d="m9.75 4 2.25 2.25" />
-  </Icon>
-);
-
-export const CheckIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="m3 8.5 3 3 7-7" />
-  </Icon>
-);
-
 export const CloseIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="m3.75 3.75 8.5 8.5M12.25 3.75l-8.5 8.5" />

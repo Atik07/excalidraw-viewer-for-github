@@ -27,12 +27,6 @@ const en = {
   exportFailed: "Export failed",
   themeLight: "Switch to light theme",
   themeDark: "Switch to dark theme",
-  edit: "Edit",
-  editTitle: "Edit locally (changes are not saved to GitHub)",
-  viewOnly: "Done",
-  viewOnlyTitle: "Back to read-only view",
-  localEdits: "Local edits are not saved to GitHub",
-  discardEdits: "Discard edits",
   settings: "Settings",
   close: "Close",
   errorTitle: "Couldn’t preview this file",
@@ -68,6 +62,7 @@ const en = {
   diffLoadFailed: "Couldn’t load both versions of this file",
   signedOut: "GitHub didn’t return the file. Make sure you are signed in and can access this repository.",
   fileTooLarge: "This file is too large to preview.",
+  noAnswer: "GitHub didn’t answer. Check your connection and try again.",
   urlNotAllowed: "This link can’t be previewed: only files hosted on GitHub are supported.",
   backToGitHub: "Back to GitHub",
   noDownloadLink: "No download link for this file.",
@@ -84,7 +79,7 @@ const en = {
   diffRangeUnknown: "Couldn’t find which commits this diff compares.",
   approximateDiff:
     "GitHub didn’t say which commits this diff compares, so the latest versions of the branches are shown. They may differ from the diff on GitHub.",
-  popupTitle: "Excalidraw Preview for GitHub",
+  popupTitle: "Excalidraw Viewer for GitHub",
   optAutoInline: "Show the inline preview automatically when opening a diagram",
   optSniffImages: "Detect Excalidraw scenes embedded in any .svg / .png file",
   optDiffButtons: "Add “Preview diff” buttons on pull request, commit and compare pages",
@@ -98,6 +93,8 @@ const en = {
   optSaved: "Saved",
   optSupported: "Supported files",
   optPrivacy: "Diagrams are rendered locally in your browser. Nothing is uploaded.",
+  optCredits:
+    "Based on “Excalidraw Preview for GitHub” by TingGeorge (MIT License). Unofficial: not affiliated with or endorsed by GitHub or Excalidraw.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -126,12 +123,6 @@ const zhTW: Record<MessageKey, string> = {
   exportFailed: "匯出失敗",
   themeLight: "切換為淺色主題",
   themeDark: "切換為深色主題",
-  edit: "編輯",
-  editTitle: "在本機編輯（變更不會存回 GitHub）",
-  viewOnly: "完成",
-  viewOnlyTitle: "回到唯讀檢視",
-  localEdits: "本機編輯不會存回 GitHub",
-  discardEdits: "捨棄編輯",
   settings: "設定",
   close: "關閉",
   errorTitle: "無法預覽這個檔案",
@@ -167,6 +158,7 @@ const zhTW: Record<MessageKey, string> = {
   diffLoadFailed: "無法載入這個檔案的兩個版本",
   signedOut: "GitHub 沒有回傳檔案。請確認你已登入並且有權限存取這個 repo。",
   fileTooLarge: "這個檔案太大，無法預覽。",
+  noAnswer: "GitHub 沒有回應。請檢查網路連線後再試一次。",
   urlNotAllowed: "無法預覽這個連結：只支援放在 GitHub 上的檔案。",
   backToGitHub: "回到 GitHub",
   noDownloadLink: "找不到這個檔案的下載連結。",
@@ -183,7 +175,7 @@ const zhTW: Record<MessageKey, string> = {
   diffRangeUnknown: "找不到這個差異比較的是哪些 commit。",
   approximateDiff:
     "GitHub 沒有提供這個差異比較的 commit，所以顯示的是分支目前的最新版本，可能和 GitHub 上的差異不同。",
-  popupTitle: "Excalidraw Preview for GitHub",
+  popupTitle: "Excalidraw Viewer for GitHub",
   optAutoInline: "開啟圖檔時自動顯示內嵌預覽",
   optSniffImages: "偵測任何 .svg / .png 檔案中內嵌的 Excalidraw 場景",
   optDiffButtons: "在 Pull Request、commit 和 compare 頁面加入「預覽差異」按鈕",
@@ -197,6 +189,8 @@ const zhTW: Record<MessageKey, string> = {
   optSaved: "已儲存",
   optSupported: "支援的檔案",
   optPrivacy: "圖都在你的瀏覽器中本機渲染，不會上傳任何資料。",
+  optCredits:
+    "改自 TingGeorge 的「Excalidraw Preview for GitHub」（MIT 授權）。非官方擴充功能，與 GitHub 及 Excalidraw 無關，亦未獲其認可。",
 };
 
 function pickLocale(languages: readonly string[]): "en" | "zh-TW" {

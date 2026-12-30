@@ -1,9 +1,9 @@
 {
   "extName": {
-    "message": "Excalidraw Preview for GitHub"
+    "message": "Excalidraw Viewer for GitHub"
   },
   "extDescription": {
-    "message": "在 GitHub 上直接預覽 Excalidraw 圖：用新分頁或內嵌方式把 .excalidraw 檔案顯示成圖，也能在 PR 中並排比較變更。"
+    "message": "在 GitHub 上直接檢視 Excalidraw 圖，包含 Obsidian 的 .excalidraw.md 檔案。非官方；改自 TingGeorge 的專案。"
   },
   "contextMenuPreview": {
     "message": "預覽 Excalidraw 圖"

@@ -14,7 +14,8 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  autoInline: false,
+  // The Firefox build is meant for just reading drawings: show them right away.
+  autoInline: process.env.XGP_BROWSER === "firefox",
   sniffImages: true,
   diffButtons: true,
   theme: "auto",

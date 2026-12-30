@@ -60,7 +60,7 @@ export function App() {
     case "error":
       body = (
         <div className="xv-app">
-          {!params.embed && <Header title={<span className="xv-title__name">Excalidraw Preview</span>} />}
+          {!params.embed && <Header title={<span className="xv-title__name">Excalidraw Viewer</span>} />}
           <div className="xv-center xv-error" role="alert">
             <AlertIcon size={24} />
             <h1>{t("errorTitle")}</h1>
@@ -102,11 +102,11 @@ function FilePicker({ onFile }: { onFile: (file: File) => void }) {
   const [over, setOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    document.title = "Excalidraw Preview";
+    document.title = "Excalidraw Viewer";
   }, []);
   return (
     <div className="xv-app">
-      <Header title={<span className="xv-title__name">Excalidraw Preview</span>} />
+      <Header title={<span className="xv-title__name">Excalidraw Viewer</span>} />
       <div
         className={`xv-drop${over ? " xv-drop--over" : ""}`}
         onDragOver={(e) => {
