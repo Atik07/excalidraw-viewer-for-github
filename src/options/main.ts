@@ -73,6 +73,33 @@ function radios<K extends "theme">(
   return group;
 }
 
+/** Browsers let users switch off site access; without it nothing happens on GitHub. */
+const origins = chrome.runtime.getManifest().host_permissions ?? [];
+
+/** Asks for site access when it is missing; null when everything is allowed. */
+async function accessNotice(): Promise<HTMLElement | null> {
+  if (await chrome.permissions.contains({ origins })) return null;
+  const text = el("p", {}, t("accessText"));
+  const button = el("button", { type: "button", className: "opt-btn" }, t("accessButton"));
+  button.addEventListener("click", () => {
+    // Must be called right in the click handler: browsers require a user action.
+    chrome.permissions.request({ origins }).then(
+      (granted) => {
+        text.textContent = t(granted ? "accessDone" : "accessDenied");
+        button.hidden = granted;
+      },
+      () => (text.textContent = t("accessDenied")),
+    );
+  });
+  return el(
+    "section",
+    { className: "opt-notice", role: "alert" },
+    el("h2", {}, t("accessTitle")),
+    text,
+    button,
+  );
+}
+
 async function render() {
   const settings = await loadSettings();
   const root = document.getElementById("root")!;
@@ -144,7 +171,8 @@ async function render() {
     footer.append(all);
   }
 
-  root.replaceChildren(header, form, footer);
+  const notice = await accessNotice();
+  root.replaceChildren(header, ...(notice ? [notice] : []), form, footer);
   if (!isPopup) {
     root.append(
       el(

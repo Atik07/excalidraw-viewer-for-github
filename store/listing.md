@@ -30,6 +30,10 @@ Known limits
 - Web images, equations, PDFs and notes embedded in Obsidian drawings are not shown.
 - GitHub Enterprise Server is not supported.
 
+If drawings don't appear
+
+Your browser may not be letting the extension run on GitHub. Click the extension's toolbar icon and choose "Allow access", or open the browser's add-ons page, select this extension, and turn on access to GitHub under Permissions. Then reload the GitHub page.
+
 Privacy
 
 Drawings are rendered on your computer. Nothing is collected or uploaded, there is no tracking, and the extension contacts only GitHub. It needs access to GitHub pages to add its buttons and to download the files you view, using your existing GitHub login. Recently viewed drawings are kept in the browser, for up to about 7 days, so that a reloaded tab still works.

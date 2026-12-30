@@ -239,3 +239,25 @@ body {
 .opt-muted {
   color: var(--muted);
 }
+
+.opt-notice {
+  margin: 0 0 16px;
+  padding: 12px;
+  border: 1px solid #d4a72c;
+  border-radius: 6px;
+  background: #fff8c5;
+  color: #1f2328;
+}
+
+.opt-notice h2 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.opt-notice p {
+  margin: 0 0 8px;
+}
+
+.opt-notice p:has(+ button[hidden]) {
+  margin-bottom: 0;
+}

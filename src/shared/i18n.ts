@@ -77,6 +77,12 @@ const en = {
   approximateDiff:
     "GitHub didn’t say which commits this diff compares, so the latest versions of the branches are shown. They may differ from the diff on GitHub.",
   popupTitle: "Excalidraw Viewer for GitHub",
+  accessTitle: "Allow access to GitHub",
+  accessText:
+    "Your browser is not letting this extension run on GitHub, so drawings can’t be shown. Allow access, then reload your GitHub tabs.",
+  accessButton: "Allow access",
+  accessDone: "Access allowed. Reload your GitHub tabs to see drawings.",
+  accessDenied: "Access was not allowed. You can also turn it on in the extension’s permissions.",
   optAutoInline: "Show the inline preview automatically when opening a diagram",
   optSniffImages: "Detect Excalidraw scenes embedded in any .svg / .png file",
   optDiffButtons: "Add “Preview diff” buttons on pull request, commit and compare pages",

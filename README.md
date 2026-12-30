@@ -77,6 +77,12 @@ icon on `chrome://extensions` afterwards).
 
 Works in Chrome, Edge, Brave, Arc and other Chromium browsers (version 120+).
 
+## Drawings don't appear?
+
+The browser may not be letting the extension run on GitHub. Click the extension's toolbar icon and choose
+**Allow access**, or turn on access to GitHub under the extension's **Permissions** on the browser's add-ons
+page. Then reload the GitHub page.
+
 ## Usage
 
 | Where                                         | What to do                                                                     |
